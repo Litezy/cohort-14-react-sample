@@ -20,7 +20,8 @@ function App() {
     setTodos,
     isUpdating,
     createTodo,
-    updateTodo
+    updateTodo,
+    deleteTodo
   } = useTodos();
 
   const handleTodoCreation = (e: React.FormEvent<HTMLFormElement>) => {
@@ -78,6 +79,7 @@ function App() {
               {...todo}
               setTodos={setTodos}
               handleUpdateTodo={() => updateTodo(todo.id)}
+              handleDeleteTodo={() => deleteTodo(todo.id)}
             />
           ))}
       </ul>

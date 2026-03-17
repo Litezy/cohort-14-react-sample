@@ -1,5 +1,3 @@
-import useTodos from "../hooks/useTodos";
-
 export interface ITodo {
   title: string;
   id: string;
@@ -9,22 +7,23 @@ export interface ITodo {
 }
 
 interface ITodoComp extends ITodo {
-  setTodos : React.Dispatch<React.SetStateAction<ITodo[] | null>>;
-  handleUpdateTodo : () => void;
+  setTodos: React.Dispatch<React.SetStateAction<ITodo[] | null>>;
+  handleUpdateTodo: () => void;
+  handleDeleteTodo: () => void;
 }
 
 export const Todo: React.FC<ITodoComp> = ({
   title,
   id,
   desc,
-  handleUpdateTodo
+  handleUpdateTodo,
+  handleDeleteTodo
 }) => {
-  const {deleteTodo} = useTodos();
   return (
     <li key={id}>
       <h3>{title}</h3>
       <p>{desc}</p>
-      <button type="button" onClick={() => deleteTodo(id)}>
+      <button type="button" onClick={handleDeleteTodo}>
         delete
       </button>
       <button type="button" onClick={handleUpdateTodo}>update</button>

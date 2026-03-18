@@ -1,41 +1,48 @@
 import { useCallback, useState } from "react";
-import type { ITodo } from "../components/todo";
+import type { IForms, ITodo } from "../types/ITodos";
+import type { IUpdating } from "../types/ITodos";
+import { nanoid } from "nanoid";
+
+
 
 const useTodos = () => {
-  const [todos, setTodos] = useState<ITodo[] | null>(null);
-  const [title, setTitle] = useState("");
-  const [desc, setDesc] = useState("");
-  const [isUpdating, setIsUpdating] = useState(false);
-  const [updateTodoId, setUpdateTodoId] = useState("");
+  const [todos, setTodos] = useState<ITodo[]>([]);
+  const [formData, setFormData] = useState<IForms>({
+    title:'',desc:""
+  });
+  const [isUpdating, setIsUpdating] = useState<IUpdating>({ status: false, id: '' });
 
   const createTodo = useCallback(() => {
-    if (!title || !desc) {
+    if (!formData.title.trim() || !formData.desc.trim()) {
       return;
     }
-    if (isUpdating) {
-      if (updateTodoId == "") return;
-      if (!todos) return;
-      const updatedTodos = todos.map((ele) => {
-        if (ele.id === updateTodoId) {
-          ele.title = title;
-          ele.desc = desc;
-          ele.isUpdated = true;
-        }
-        return ele;
-      });
-      setTodos(updatedTodos);
-      setIsUpdating(false);
-      setUpdateTodoId("");
+    if (isUpdating.status) {
+      if (!isUpdating.id) return;
+      handleEdges();
+      setTodos((prev) =>
+        prev.map((item) => item.id === isUpdating.id ?
+          {
+            ...item,
+            title: formData.title.trim(),
+            desc: formData.desc.trim(),
+            isUpdated: true,
+          }
+          : item
+        )
+      );
+
+      setIsUpdating({ status: false, id: '' });
       resetFormValues();
       return;
     }
 
     const formBody: ITodo = {
-      title: title.trim(),
-      desc: desc.trim(),
+      title: formData.title.trim(),
+      desc: formData.desc.trim(),
       isCompleted: false,
       isUpdated: false,
-      id: `${todos?.length}${title}`,
+      completedAt: null,
+      id: nanoid()
     };
     resetFormValues();
     if (!todos) {
@@ -43,49 +50,64 @@ const useTodos = () => {
       return;
     }
     setTodos([...todos, formBody]);
-  }, [title, desc]);
+  }, [formData]);
 
   const updateTodo = (id: string) => {
     if (!todos) return;
     const todo = todos.find((ele) => ele.id == id);
     if (!todo) return;
     if (todo.isCompleted) return;
-    setTitle(todo.title);
-    setDesc(todo.desc);
-    setIsUpdating(true);
-    setUpdateTodoId(id);
+    setFormData({title:todo.title,desc:todo.desc});
+    setIsUpdating({ status: true, id });
   };
 
   const deleteTodo = (id: string) => {
-    if (!todos) {
-      return;
-    }
+    handleEdges()
     const filteredTodos = todos.filter((todo) => {
       return todo.id !== id;
     });
     setTodos(filteredTodos);
   };
 
+  const markComplete = (id: string) => {
+    handleEdges()
+    setTodos((prev) =>
+      prev.map((item) => item.id === id ? {
+        ...item,
+        isCompleted:!item.isCompleted,
+        completedAt: !item.isCompleted ? new Date().toISOString() : null
+      }
+        : item
+      )
+    );
+    // console.log('toggled')
+  }
+
+
+  //utility fns
   const resetFormValues = () => {
-    setTitle("");
-    setDesc("");
+    setFormData({title:'',desc:""});
   };
 
-  //  createTodo, updateTodo, deleteTodo
+  const handleEdges = () => {
+    if (!todos || todos.length === 0) {
+      console.log('todo error here')
+      return;
+    }
+  }
+
+
   return {
     todos,
     setTodos,
     createTodo,
     updateTodo,
     deleteTodo,
-    title,
-    desc,
-    setTitle,
-    setDesc,
+    markComplete,
+    formData,
+    setFormData,
     isUpdating,
     setIsUpdating,
-    updateTodoId,
-    setUpdateTodoId,
   };
 };
 

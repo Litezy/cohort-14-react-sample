@@ -1,9 +1,6 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "./assets/vite.svg";
-import heroImg from "./assets/hero.png";
+
 import "./App.css";
-import { Todo, type ITodo } from "./components/todo";
+import { Todo } from "./components/todo";
 import useTodos from "./hooks/useTodos";
 
 // hooks => useState, useCallBack, useMemo, useContext, useEffect , useRef
@@ -12,14 +9,13 @@ import useTodos from "./hooks/useTodos";
 
 function App() {
   const {
-    title,
-    desc,
-    setTitle,
-    setDesc,
     todos,
     setTodos,
+    formData,
+    setFormData,
     isUpdating,
     createTodo,
+    markComplete,
     updateTodo,
     deleteTodo
   } = useTodos();
@@ -48,21 +44,22 @@ function App() {
           type="text"
           placeholder="title"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            setTitle(e.target.value)
+            setFormData({...formData, title:e.target.value})
           }
-          value={title}
+          value={formData.title}
         />
+        <br />
         <input
           type="text"
           placeholder="type in your description"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            setDesc(e.target.value)
+            setFormData({...formData, desc:e.target.value})
           }
-          value={desc}
+          value={formData.desc}
         />
-
+        <br />
         <button type="submit">
-          {isUpdating ? "Update Todo" : "Create todo"}
+          {isUpdating.status ? "Update Todo" : "Create todo"}
         </button>
       </form>
 
@@ -78,6 +75,7 @@ function App() {
               // isUpdated={todo.isUpdated}
               {...todo}
               setTodos={setTodos}
+              markComplete={()=> markComplete(todo.id)}
               handleUpdateTodo={() => updateTodo(todo.id)}
               handleDeleteTodo={() => deleteTodo(todo.id)}
             />
